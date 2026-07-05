@@ -1,0 +1,343 @@
+---
+title: "R Notebook"
+output: html_notebook
+---
+
+
+```{r}
+
+rm(list = ls())
+
+library(tidyverse)
+library(riskRegression)
+library(plyr)
+#library(tidysurv)
+library(data.table)
+library(stringr)
+library(parallel)
+library(tableone)
+library(muhaz)
+library(survival)
+library(Hmisc)
+library(MASS)
+library(mfp)
+library(reshape2)
+library(flexsurv)
+library(devtools)
+library(prodlim)
+library(rms)
+library(rstpm2)
+library(survcomp)
+library(glmnet)
+library(caret)
+library(sjPlot)
+library(knitr)
+library(webshot)
+library(pROC)
+library(rmda)
+library(pseudo)
+library(lava)
+library(pec)
+library(mice)
+library(miceadds)
+library(haven)
+library(foreign)
+
+
+pacman::p_load(
+  survival,
+  rms,
+  mstate,
+  pseudo,
+  pec,
+  riskRegression,
+  plotrix,
+  knitr,
+  splines,
+  kableExtra,
+  gtsummary,
+  boot,
+  tidyverse,
+  rsample,
+  gridExtra,
+  webshot,
+  riskRegression
+)
+
+```
+
+
+# Data
+
+
+## 1. Model 1 (KFRE predictors only)
+
+```{r}
+imputed_dataset = readRDS("data_ready_for_model1.rds") 
+```
+
+
+
+```{r}
+summary_model1 = imputed_dataset %>% dplyr::summarise(
+  
+  mean_age1 = mean(age1),
+  mean_age2 = mean(age2),
+  mean_egfr1 = mean(eGFR1),
+  mean_egfr2 = mean(eGFR2),
+  mean_acr1 = mean(acr1),
+  mean_acr2 = mean(acr2)
+)
+
+write.csv(summary_model1,"summary_mean_continuous_vars_model1.csv")
+summary_model1
+
+```
+
+
+### Fit the competing risk model model 
+
+```{r}
+
+model1 <- CSC(Hist(time, status) ~
+age1 + age2 + eGFR1 + eGFR2 + acr1 + acr2 + male ,
+data = imputed_dataset,
+fitter = "coxph"
+)
+
+#fit_csc1 <- model1$models$`Cause 1`
+
+print(model1)
+
+
+```
+
+
+
+```{r}
+# The bare minimum to share: coefficients, baseline hazards and model 'terms'
+# (No data sharing is needed)
+model_info <- list(
+  "coefficients" = stats::coef(model1),
+  "baseline_hazards" = lapply(model1$models, function(mod) survival::basehaz(mod, centered = FALSE)),
+  "model_terms" = lapply(model1$models, function(mod) mod[["terms"]])
+)
+
+# Can be saved to then be shared as:
+saveRDS(model_info, file = "model_info_updated_kfre_onlyv2.rds")
+
+saveRDS(model1, "model_full_updated_kfre_onlyv2.rds")
+
+```
+
+
+```{r}
+# Correct names with a space
+coef(k1$models[["Cause 1"]])
+
+```
+
+```{r}
+# Correct names with a space
+coef(k2$models[["Cause 1"]])
+```
+
+
+```{r}
+# Correct names with a space
+coef(k1$models[["Cause 2"]])
+
+```
+
+```{r}
+# Correct names with a space
+coef(k2$models[["Cause 2"]])
+```
+
+
+
+## 2. Model 2 (KFRE predictors plus ethnicity and diabetes)
+
+
+```{r}
+imputed_dataset = readRDS("data_ready_for_model2.rds")
+
+```
+
+
+
+```{r}
+summary_model2 = imputed_dataset %>% dplyr::summarise(
+  
+  mean_age1 = mean(age1),
+  mean_age2 = mean(age2),
+  mean_egfr1 = mean(eGFR1),
+  mean_egfr2 = mean(eGFR2),
+  mean_acr1 = mean(acr1),
+  mean_acr2 = mean(acr2)
+)
+
+write.csv(summary_model2,"summary_mean_continuous_vars_model2.csv")
+summary_model2
+
+```
+
+
+### Fit the competing risk model model 
+
+```{r}
+model1 <- CSC(Hist(time, status) ~
+age1 + age2 + eGFR1 + eGFR2 + acr1 + acr2 + male + diabetic + black_ethnicity+asian_ethnicity+mixed_ethnicity+other_ethnicity+unknown_ethnicity,
+data = imputed_dataset,
+fitter = "coxph"
+)
+
+print(model1)
+
+```
+
+
+```{r}
+# The bare minimum to share: coefficients, baseline hazards and model 'terms'
+# (No data sharing is needed)
+model_info <- list(
+  "coefficients" = stats::coef(model1),
+  "baseline_hazards" = lapply(model1$models, function(mod) survival::basehaz(mod, centered = FALSE)),
+  "model_terms" = lapply(model1$models, function(mod) mod[["terms"]])
+)
+
+# Can be saved to then be shared as:
+saveRDS(model_info, file = "model_info_updated_kfre_plusv2.rds")
+
+saveRDS(model1, "model_full_updated_kfre_plusv2.rds")
+
+```
+
+
+
+```{r}
+
+k1=readRDS("model_full_updated_kfre_plusv2.rds")
+k2=readRDS("model_full_updated_kfre_plus.rds")
+
+```
+
+
+```{r}
+# Correct names with a space
+coef(k1$models[["Cause 1"]])
+
+```
+
+```{r}
+# Correct names with a space
+coef(k2$models[["Cause 1"]])
+```
+
+
+```{r}
+# Correct names with a space
+coef(k1$models[["Cause 2"]])
+
+```
+
+```{r}
+# Correct names with a space
+coef(k2$models[["Cause 2"]])
+```
+
+## 3. Model 3 (Lab based - including age, sex, eGFR, and diabetes status only)
+
+
+```{r}
+imputed_dataset = readRDS("data_ready_for_model2.rds") 
+
+```
+
+
+### Fit the competing risk model model 
+
+```{r}
+model1 <- CSC(Hist(time, status) ~
+age1 + age2 + eGFR1 + eGFR2 + male + diabetic,
+data = imputed_dataset,
+fitter = "coxph"
+)
+
+print(model1)
+
+```
+
+
+
+```{r}
+# The bare minimum to share: coefficients, baseline hazards and model 'terms'
+# (No data sharing is needed)
+model_info <- list(
+  "coefficients" = stats::coef(model1),
+  "baseline_hazards" = lapply(model1$models, function(mod) survival::basehaz(mod, centered = FALSE)),
+  "model_terms" = lapply(model1$models, function(mod) mod[["terms"]])
+)
+
+# Can be saved to then be shared as:
+saveRDS(model_info, file = "model_info_updated_model3.rds")
+
+saveRDS(model1, "model_full_updated_model3.rds")
+
+```
+
+
+
+## 4. Model 4 ((age, sex, eGFR, ACR) plus a single binary flag (=1 if South Asian, Black, or diabetic; =0 otherwise))
+
+
+```{r}
+imputed_dataset = readRDS("data_ready_for_model2.rds")
+
+
+imputed_dataset$high_risk_flag <- as.integer(
+  imputed_dataset$ethnicity %in% c("South Asian", "Black") | imputed_dataset$diabetic == 1
+)
+
+
+prop.table(table(imputed_dataset$high_risk_flag))
+
+
+```
+
+
+### Fit the competing risk model model 
+
+```{r}
+model1 <- CSC(Hist(time, status) ~
+age1 + age2 + eGFR1 + eGFR2 + acr1 + acr2 + male + high_risk_flag,
+data = imputed_dataset,
+fitter = "coxph"
+)
+
+print(model1)
+
+```
+
+
+
+```{r}
+# The bare minimum to share: coefficients, baseline hazards and model 'terms'
+# (No data sharing is needed)
+model_info <- list(
+  "coefficients" = stats::coef(model1),
+  "baseline_hazards" = lapply(model1$models, function(mod) survival::basehaz(mod, centered = FALSE)),
+  "model_terms" = lapply(model1$models, function(mod) mod[["terms"]])
+)
+
+# Can be saved to then be shared as:
+saveRDS(model_info, file = "model_info_updated_model4.rds")
+
+saveRDS(model1, "model_full_updated_model4.rds")
+
+```
+
+
+
+
+
