@@ -23,15 +23,76 @@ library(tidyverse)
 
 ```{r}
 
-kfre_uk_model = readRDS("/Stored updated models/model_info_updated_kfre_only.rds")
+kfre_uk_model = readRDS("model_info_updated_kfre_only.rds")
 
 ```
+
+
+```{r}
+
+# Export coefficients
+write.csv(kfre_uk_model$coefficients[[1]], "coefficients_kfre_kidney.csv")
+write.csv(kfre_uk_model$coefficients[[2]], "coefficients_kfre_death.csv")
+
+# Export baseline hazards
+write.csv(kfre_uk_model$baseline_hazards[[1]], "baseline_kfre_kidney.csv", row.names = FALSE)
+write.csv(kfre_uk_model$baseline_hazards[[2]], "baseline_kfre_death.csv", row.names = FALSE)
+
+```
+
 
 
 ### KFRE-UK-Plus
 
 ```{r}
 
-kfre_uk_plus_model = readRDS("/Stored updated models/model_info_updated_kfre_plus.rds")
+kfre_uk_plus_model = readRDS("model_info_updated_kfre_plus.rds")
 
 ```
+
+
+
+```{r}
+
+write.csv(kfre_uk_plus_model$coefficients[[1]], "coefficients_kfreplus_kidney.csv")
+write.csv(kfre_uk_plus_model$coefficients[[2]], "coefficients_kfreplus_death.csv")
+
+write.csv(kfre_uk_plus_model$baseline_hazards[[1]], "baseline_kfreplus_kidney.csv", row.names = FALSE)
+write.csv(kfre_uk_plus_model$baseline_hazards[[2]], "baseline_kfreplus_death.csv", row.names = FALSE)
+
+
+
+
+```
+
+
+
+
+
+
+### KFRE-UK-Plus with highflage
+
+```{r}
+
+kfre_uk_plus_model = readRDS("model_info_updated_kfre_plus_V2.rds")
+
+```
+
+
+
+```{r}
+
+write.csv(kfre_uk_plus_model$coefficients[[1]], "coefficients_kfreplus_V2_kidney.csv")
+write.csv(kfre_uk_plus_model$coefficients[[2]], "coefficients_kfreplus_V2_death.csv")
+
+write.csv(kfre_uk_plus_model$baseline_hazards[[1]], "baseline_kfreplus_V2_kidney.csv", row.names = FALSE)
+write.csv(kfre_uk_plus_model$baseline_hazards[[2]], "baseline_kfreplus_V2_death.csv", row.names = FALSE)
+
+
+```
+
+
+
+
+
+
