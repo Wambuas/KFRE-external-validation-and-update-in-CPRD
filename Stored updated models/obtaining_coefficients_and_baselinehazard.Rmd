@@ -16,9 +16,6 @@ library(tidyverse)
 ```
 
 
-
-## KFRE-UK
-
 ### Importing KFRE-UK model
 
 ```{r}
@@ -61,12 +58,7 @@ write.csv(kfre_uk_plus_model$baseline_hazards[[1]], "baseline_kfreplus_kidney.cs
 write.csv(kfre_uk_plus_model$baseline_hazards[[2]], "baseline_kfreplus_death.csv", row.names = FALSE)
 
 
-
-
 ```
-
-
-
 
 
 
@@ -74,7 +66,7 @@ write.csv(kfre_uk_plus_model$baseline_hazards[[2]], "baseline_kfreplus_death.csv
 
 ```{r}
 
-kfre_uk_plus_model = readRDS("model_info_updated_kfre_plus_V2.rds")
+kfre_uk_plus_model = readRDS("model_info_updated_kfre_highriskflag.rds")
 
 ```
 
@@ -82,11 +74,11 @@ kfre_uk_plus_model = readRDS("model_info_updated_kfre_plus_V2.rds")
 
 ```{r}
 
-write.csv(kfre_uk_plus_model$coefficients[[1]], "coefficients_kfreplus_V2_kidney.csv")
-write.csv(kfre_uk_plus_model$coefficients[[2]], "coefficients_kfreplus_V2_death.csv")
+write.csv(kfre_uk_plus_model$coefficients[[1]], "coefficients_kfreplus_highriskflag_kidney.csv")
+write.csv(kfre_uk_plus_model$coefficients[[2]], "coefficients_kfreplus_highriskflag_death.csv")
 
-write.csv(kfre_uk_plus_model$baseline_hazards[[1]], "baseline_kfreplus_V2_kidney.csv", row.names = FALSE)
-write.csv(kfre_uk_plus_model$baseline_hazards[[2]], "baseline_kfreplus_V2_death.csv", row.names = FALSE)
+write.csv(kfre_uk_plus_model$baseline_hazards[[1]], "baseline_kfreplus_highriskflag_kidney.csv", row.names = FALSE)
+write.csv(kfre_uk_plus_model$baseline_hazards[[2]], "baseline_kfreplus_highriskflag_death.csv", row.names = FALSE)
 
 
 ```
