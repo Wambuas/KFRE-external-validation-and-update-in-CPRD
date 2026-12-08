@@ -38,10 +38,10 @@ example_data$ACR_value = example_data$ACR_mg_mmol*8.84
 
 example_data = example_data %>% dplyr::mutate(
     # ACR polynomials
-    acr1 = ACR_value/100,
+    acr1 = (ACR_value/100)^-1,
     acr2 = log(ACR_value/100),
     #Age polynomials
-    age1 = (age_years/100)^-1,
+    age1 = (age_years/100)^-2,
     age2 = (age_years/100)^3,
     #eGFR polynomials
     eGFR1 = log(eGFR_ml_min_1.73m2/100),
@@ -55,6 +55,7 @@ example_data = example_data %>% dplyr::mutate(
     mixed_ethnicity = ifelse(ethnicity=="Mixed",1,0),
     other_ethnicity = ifelse(ethnicity=="Other",1,0),
     unknown_ethnicity = ifelse(ethnicity=="Unknown",1,0)
+    
     
     )
 
