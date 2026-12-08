@@ -49,7 +49,7 @@ library(miceadds)
 ```{r}
 ckd_data=readRDS("eligible_cohort.rds")
 names(ckd_data)
-
+getwd()
 ```
 
 
@@ -140,7 +140,7 @@ ckd_data = ckd_data %>% dplyr::mutate(
 
 ```{r}
 
-incomplete_data = ckd_data %>% dplyr::select(PRACTICE_PATIENT_ID,index_date,Age2,female,diabetic,hypertensive,CVD,ACR_value,EGFR2,ethnicity,follow_up,rrt_o,rrt_2yrs,rrt_5yrs)
+incomplete_data = ckd_data %>% dplyr::select(PRACTICE_PATIENT_ID,index_date,Age2,female,diabetic,hypertensive,CVD,ACR_value,EGFR2,ethnicity,follow_up,status,rrt_2yrs,rrt_5yrs)
 
 names(incomplete_data)
 ```
@@ -306,7 +306,7 @@ prop.table(table(incomplete_data$cerobravascular_d))
 
 
 ```{r}
-incomplete_data = incomplete_data %>% dplyr::select(PRACTICE_PATIENT_ID,Age2,female,diabetic,hypertensive,CVD,ACR_value,EGFR2,ethnicity,follow_up,rrt_o,peripheral_vasc,sle,lithium,cerobravascular_d,rrt_2yrs,rrt_5yrs)
+incomplete_data = incomplete_data %>% dplyr::select(PRACTICE_PATIENT_ID,Age2,female,diabetic,hypertensive,CVD,ACR_value,EGFR2,ethnicity,follow_up,status,peripheral_vasc,sle,lithium,cerobravascular_d)
 
 names(incomplete_data)
 
@@ -335,9 +335,6 @@ incomplete_data$cerobravascular_d = factor(incomplete_data$cerobravascular_d)
 ### To be excluded from imputation model
 exclude_from_imputataion = incomplete_data %>% dplyr::select(PRACTICE_PATIENT_ID,rrt_2yrs,rrt_5yrs)
 
-## Exclude variables i don't need from imputation dataset
-incomplete_data = incomplete_data %>% dplyr::select(-rrt_2yrs,-rrt_5yrs)
-
 
 ```
 
@@ -350,7 +347,16 @@ incomplete_data = incomplete_data %>% dplyr::select(-rrt_2yrs,-rrt_5yrs)
 # • the Nelson-Aalen estimate of the cumulative hazard (computed using nelsonaalen()), and
 # • the event indicator (for example, died as a 0/1 variable).
 
+incomplete_data = incomplete_data %>% dplyr::mutate(
+  
+ rrt_o = ifelse(incomplete_data$status==1,1,0),
+ death_o = ifelse(incomplete_data$status==2,1,0)
+ 
+) %>% dplyr::select(-status)
+
 incomplete_data$nelsonaalen <- nelsonaalen(incomplete_data, follow_up, rrt_o)
+incomplete_data$nelsonaalen_death <- nelsonaalen(incomplete_data, follow_up, death_o)
+
 #imp.surv <- mice(incomplete_data, m = 5, print = FALSE)
 
 m0 <- mice(incomplete_data, maxit=20)
@@ -367,7 +373,7 @@ pred <- m0$predictorMatrix
 pred["ACR_value", "PRACTICE_PATIENT_ID"] <- 0 #exclude patient id from ACR imputataion
 pred["ACR_value", "follow_up"] <- 0 #exclude time from ACR imputataion
 
-imp.surv <- mice(incomplete_data, predictorMatrix=pred, method=meth,m = 1,maxit=20, print = FALSE)
+imp.surv <- mice(incomplete_data, predictorMatrix=pred, method=meth,m = 1,maxit=20, print = FALSE, seed = 12345)
 
 save(imp.surv, file = "imputed_data.rda")
 
